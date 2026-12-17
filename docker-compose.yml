@@ -60,6 +60,20 @@ services:
       timeout: 5s
       retries: 10
 
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: aytunfilmai_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "127.0.0.1:8081:80"
+    networks:
+      - aytunfilmai_network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   redis:
     image: redis:alpine
     container_name: aytunfilmai_redis
