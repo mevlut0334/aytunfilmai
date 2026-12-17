@@ -6,89 +6,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Panel')</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, sans-serif; background: #F8FAFC; margin: 0; color: #0F172A; }
+        .topbar { background: #0F172A; color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+        .topbar .left { display: flex; align-items: center; gap: 24px; }
+        .topbar .brand { font-weight: 600; }
+        .topbar nav { display: flex; gap: 16px; font-size: 14px; }
+        .topbar nav a { color: #9ca3af; text-decoration: none; }
+        .topbar nav a.active, .topbar nav a:hover { color: #fff; }
+        .topbar nav a.active { border-bottom: 2px solid #D4A017; padding-bottom: 2px; }
+        .topbar .user { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+        .topbar button { background: transparent; color: #fff; border: 1px solid #4b5563; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+        .content { max-width: 1100px; margin: 24px auto; padding: 0 24px; }
+        .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); overflow-x: auto; }
+        h1 { margin: 0 0 16px; font-size: 22px; }
 
-        body {
-            font-family: system-ui, sans-serif;
-            background: #F8FAFC;
-            margin: 0;
-            color: #0F172A;
-        }
-
-        .topbar {
-            background: #0F172A;
-            color: #fff;
-            padding: 12px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .topbar .left {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-        }
-
-        .topbar .brand {
-            font-weight: 600;
-        }
-
-        .topbar nav {
-            display: flex;
-            gap: 16px;
-            font-size: 14px;
-        }
-
-        .topbar nav a {
-            color: #9ca3af;
-            text-decoration: none;
-        }
-
-        .topbar nav a.active,
-        .topbar nav a:hover {
-            color: #fff;
-        }
-
-        .topbar nav a.active {
-            border-bottom: 2px solid #D4A017;
-            padding-bottom: 2px;
-        }
-
-        .topbar .user {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            font-size: 14px;
-        }
-
-        .topbar button {
-            background: transparent;
-            color: #fff;
-            border: 1px solid #4b5563;
-            border-radius: 6px;
-            padding: 6px 12px;
-            cursor: pointer;
-        }
-
-        .content {
-            max-width: 1100px;
-            margin: 24px auto;
-            padding: 0 24px;
-        }
-
-        .card {
-            background: #fff;
-            padding: 24px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
-        }
-
-        h1 {
-            margin: 0 0 16px;
-            font-size: 22px;
+        @media (max-width: 768px) {
+            .topbar { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 16px; }
+            .topbar .left { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .topbar nav { flex-wrap: wrap; gap: 10px 16px; }
+            .topbar .user { justify-content: space-between; }
+            .content { margin: 16px auto; padding: 0 12px; }
+            .card { padding: 16px; }
+            h1 { font-size: 19px; }
+            table { min-width: 600px; }
+            input, select, textarea { font-size: 16px !important; }
         }
     </style>
 </head>
