@@ -6,13 +6,13 @@
     <title>Kullanım Koşulları</title>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; color: #111827; padding: 24px; }
+        body { font-family: system-ui, sans-serif; background: #F8FAFC; margin: 0; color: #0F172A; padding: 24px; }
         .page { background: #fff; max-width: 760px; margin: 0 auto; padding: 32px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); line-height: 1.6; }
         h1 { margin: 0 0 8px; font-size: 24px; }
         h2 { margin: 24px 0 8px; font-size: 17px; }
         .meta { color: #6b7280; font-size: 13px; margin: 0 0 24px; }
         .notice { background: #fef3c7; color: #92400e; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 24px; }
-        a { color: #111827; }
+        a { color: #0F172A; }
     </style>
 </head>
 <body>

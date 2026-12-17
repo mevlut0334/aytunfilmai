@@ -6,13 +6,13 @@
     <title>@yield('title', 'Panel')</title>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; color: #111827; }
-        .topbar { background: #111827; color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+        body { font-family: system-ui, sans-serif; background: #F8FAFC; margin: 0; color: #0F172A; }
+        .topbar { background: #0F172A; color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
         .topbar .left { display: flex; align-items: center; gap: 24px; }
         .topbar .brand { font-weight: 600; }
         .topbar nav { display: flex; gap: 16px; font-size: 14px; }
         .topbar nav a { color: #9ca3af; text-decoration: none; }
-        .topbar nav a.active, .topbar nav a:hover { color: #fff; }
+        .topbar nav a.active, .topbar nav a:hover { color: #fff; } .topbar nav a.active { border-bottom: 2px solid #D4A017; padding-bottom: 2px; }
         .topbar .user { display: flex; align-items: center; gap: 16px; font-size: 14px; }
         .topbar button { background: transparent; color: #fff; border: 1px solid #4b5563; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
         .content { max-width: 1100px; margin: 24px auto; padding: 0 24px; }
@@ -29,6 +29,8 @@
                 <nav>
                     <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Ana Sayfa</a>
                     <a href="{{ route('admin.applications') }}" class="{{ request()->routeIs('admin.applications*') ? 'active' : '' }}">Başvurular</a>
+                    <a href="{{ route('admin.developers') }}" class="{{ request()->routeIs('admin.developers') ? 'active' : '' }}">Geliştiriciler</a>
+                    <a href="{{ route('admin.super-admins') }}" class="{{ request()->routeIs('admin.super-admins*') ? 'active' : '' }}">Süper Adminler</a>
                 </nav>
             @endif
         </div>
