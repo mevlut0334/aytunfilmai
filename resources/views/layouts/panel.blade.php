@@ -58,6 +58,13 @@
                     <a href="{{ route('admin.super-admins') }}"
                         class="{{ request()->routeIs('admin.super-admins*') ? 'active' : '' }}">Süper Adminler</a>
                 </nav>
+            @elseif (auth()->user()->isDeveloper())
+                <nav>
+                    <a href="{{ route('developer.dashboard') }}"
+                        class="{{ request()->routeIs('developer.dashboard') ? 'active' : '' }}">Ana Sayfa</a>
+                    <a href="{{ route('developer.apps') }}"
+                        class="{{ request()->routeIs('developer.apps') ? 'active' : '' }}">Uygulamalarım</a>
+                </nav>
             @endif
         </div>
 
