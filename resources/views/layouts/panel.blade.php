@@ -53,6 +53,8 @@
                     </a>
                     <a href="{{ route('admin.developers') }}"
                         class="{{ request()->routeIs('admin.developers') ? 'active' : '' }}">Geliştiriciler</a>
+                    <a href="{{ route('admin.apps.index') }}"
+                        class="{{ request()->routeIs('admin.apps*') ? 'active' : '' }}">Uygulamalar</a>
                     <a href="{{ route('admin.super-admins') }}"
                         class="{{ request()->routeIs('admin.super-admins*') ? 'active' : '' }}">Süper Adminler</a>
                 </nav>
