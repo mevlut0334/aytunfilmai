@@ -55,6 +55,10 @@
                         class="{{ request()->routeIs('admin.developers') ? 'active' : '' }}">Geliştiriciler</a>
                     <a href="{{ route('admin.apps.index') }}"
                         class="{{ request()->routeIs('admin.apps*') ? 'active' : '' }}">Uygulamalar</a>
+                    <a href="{{ route('admin.languages.index') }}"
+                        class="{{ request()->routeIs('admin.languages*') ? 'active' : '' }}">Diller</a>
+                    <a href="{{ route('admin.ui-translations.index') }}"
+                        class="{{ request()->routeIs('admin.ui-translations*') ? 'active' : '' }}">Metinler</a>
                     <a href="{{ route('admin.super-admins') }}"
                         class="{{ request()->routeIs('admin.super-admins*') ? 'active' : '' }}">Süper Adminler</a>
                 </nav>

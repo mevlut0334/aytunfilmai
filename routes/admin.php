@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin\AppController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperApplicationController;
+use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\SuperAdminController;
+use App\Http\Controllers\Admin\UiTranslationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
@@ -22,6 +24,21 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::post('/uygulamalar', [AppController::class, 'store'])->name('apps.store');
         Route::get('/uygulamalar/{app}/duzenle', [AppController::class, 'edit'])->name('apps.edit');
         Route::put('/uygulamalar/{app}', [AppController::class, 'update'])->name('apps.update');
+
+        Route::get('/diller', [LanguageController::class, 'index'])->name('languages.index');
+        Route::get('/diller/ekle', [LanguageController::class, 'create'])->name('languages.create');
+        Route::post('/diller', [LanguageController::class, 'store'])->name('languages.store');
+        Route::get('/diller/{language}/duzenle', [LanguageController::class, 'edit'])->name('languages.edit');
+        Route::put('/diller/{language}', [LanguageController::class, 'update'])->name('languages.update');
+        Route::post('/diller/{language}/durum', [LanguageController::class, 'toggle'])->name('languages.toggle');
+        Route::post('/diller/{language}/varsayilan', [LanguageController::class, 'makeDefault'])->name('languages.default');
+
+        Route::get('/metinler', [UiTranslationController::class, 'index'])->name('ui-translations.index');
+        Route::get('/metinler/ekle', [UiTranslationController::class, 'create'])->name('ui-translations.create');
+        Route::post('/metinler', [UiTranslationController::class, 'store'])->name('ui-translations.store');
+        Route::get('/metinler/{key}/duzenle', [UiTranslationController::class, 'edit'])->name('ui-translations.edit');
+        Route::put('/metinler/{key}', [UiTranslationController::class, 'update'])->name('ui-translations.update');
+        Route::delete('/metinler/{key}', [UiTranslationController::class, 'destroy'])->name('ui-translations.destroy');
 
         Route::get('/super-adminler', [SuperAdminController::class, 'index'])->name('super-admins');
         Route::post('/super-adminler', [SuperAdminController::class, 'store'])->name('super-admins.store');
