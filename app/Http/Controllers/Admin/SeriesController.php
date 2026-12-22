@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\App;
+use App\Models\Category;
 use App\Models\Language;
 use App\Models\Series;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SeriesController extends Controller
@@ -40,6 +42,9 @@ class SeriesController extends Controller
             'apps' => App::orderBy('name')->get(),
             'appId' => $request->integer('app') ?: null,
             'languages' => $this->languages(),
+            // Formda yalnızca seçilen uygulamanın kategorileri gösterilir.
+            'categories' => Category::with('translations')->orderBy('id')->get(),
+            'selectedCategories' => [],
         ]);
     }
 
@@ -47,14 +52,18 @@ class SeriesController extends Controller
     {
         $languages = $this->languages();
 
-        $data = $request->validate($this->translationRules($languages) + [
-            'app_id' => ['required', 'exists:apps,id'],
-        ], $this->messages());
+        $data = $request->validate(
+            $this->translationRules($languages)
+                + $this->categoryRules($request->integer('app_id'))
+                + ['app_id' => ['required', 'exists:apps,id']],
+            $this->messages()
+        );
 
         DB::transaction(function () use ($data, $languages) {
             $series = Series::create(['app_id' => $data['app_id']]);
 
             $this->saveTranslations($series, $data['translations'], $languages);
+            $series->categories()->sync($data['categories'] ?? []);
         });
 
         return redirect()->route('admin.series.index')
@@ -69,6 +78,8 @@ class SeriesController extends Controller
             'apps' => App::orderBy('name')->get(),
             'appId' => $series->app_id,
             'languages' => $this->languages(),
+            'categories' => Category::with('translations')->where('app_id', $series->app_id)->orderBy('id')->get(),
+            'selectedCategories' => $series->categories()->pluck('categories.id')->all(),
         ]);
     }
 
@@ -76,11 +87,15 @@ class SeriesController extends Controller
     {
         $languages = $this->languages();
 
-        // Uygulama sonradan değiştirilemez, yalnızca çeviriler güncellenir.
-        $data = $request->validate($this->translationRules($languages), $this->messages());
+        // Uygulama sonradan değiştirilemez, yalnızca çeviriler ve kategoriler güncellenir.
+        $data = $request->validate(
+            $this->translationRules($languages) + $this->categoryRules($series->app_id),
+            $this->messages()
+        );
 
         DB::transaction(function () use ($series, $data, $languages) {
             $this->saveTranslations($series, $data['translations'], $languages);
+            $series->categories()->sync($data['categories'] ?? []);
             $series->touch();
         });
 
@@ -100,6 +115,15 @@ class SeriesController extends Controller
     private function languages()
     {
         return Language::orderByDesc('is_default')->orderBy('name')->get();
+    }
+
+    private function categoryRules(int $appId): array
+    {
+        return [
+            'categories' => ['nullable', 'array'],
+            // Yalnızca dizinin uygulamasına ait kategoriler kabul edilir.
+            'categories.*' => ['integer', Rule::exists('categories', 'id')->where('app_id', $appId)],
+        ];
     }
 
     private function translationRules($languages): array
@@ -123,6 +147,7 @@ class SeriesController extends Controller
         return [
             'app_id.required' => 'Uygulama seçmelisiniz.',
             'app_id.exists' => 'Seçilen uygulama bulunamadı.',
+            'categories.*.exists' => 'Seçilen kategori bu uygulamaya ait değil.',
             'translations.required' => 'Dizi bilgilerini girmelisiniz.',
             'translations.*.title.required' => 'Varsayılan dildeki başlık zorunludur.',
             'translations.*.title.max' => 'Başlık en fazla 255 karakter olabilir.',

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AppController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperApplicationController;
 use App\Http\Controllers\Admin\EpisodeController;
@@ -48,6 +49,13 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::get('/bolumler/{episode}/duzenle', [EpisodeController::class, 'edit'])->name('episodes.edit');
         Route::put('/bolumler/{episode}', [EpisodeController::class, 'update'])->name('episodes.update');
         Route::delete('/bolumler/{episode}', [EpisodeController::class, 'destroy'])->name('episodes.destroy');
+
+        Route::get('/kategoriler', [CategoryController::class, 'index'])->name('categories.index');
+        Route::get('/kategoriler/ekle', [CategoryController::class, 'create'])->name('categories.create');
+        Route::post('/kategoriler', [CategoryController::class, 'store'])->name('categories.store');
+        Route::get('/kategoriler/{category}/duzenle', [CategoryController::class, 'edit'])->name('categories.edit');
+        Route::put('/kategoriler/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/kategoriler/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
         Route::get('/diller', [LanguageController::class, 'index'])->name('languages.index');
         Route::get('/diller/ekle', [LanguageController::class, 'create'])->name('languages.create');

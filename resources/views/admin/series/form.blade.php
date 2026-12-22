@@ -16,6 +16,9 @@
         .field select:disabled { background: #f1f5f9; color: #6b7280; }
         fieldset { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin: 0 0 16px; min-width: 0; }
         legend { font-weight: 600; font-size: 14px; padding: 0 6px; }
+        .checks { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+        .check { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+        .check[hidden] { display: none; }
     </style>
 
     @if ($errors->any())
@@ -47,6 +50,25 @@
                     {{ $series ? 'Dizinin uygulaması değiştirilemez.' : 'Sonradan değiştirilemez.' }}
                 </div>
             </div>
+
+            <fieldset>
+                <legend>Kategoriler</legend>
+
+                @php($defaultLanguage = $languages->firstWhere('is_default', true))
+                @php($checked = session()->hasOldInput() ? old('categories', []) : $selectedCategories)
+
+                <div class="checks">
+                    @foreach ($categories as $category)
+                        <label class="check" data-app="{{ $category->app_id }}">
+                            <input type="checkbox" name="categories[]" value="{{ $category->id }}"
+                                @checked(in_array($category->id, $checked))>
+                            {{ $category->translations->firstWhere('language_id', $defaultLanguage?->id)?->name ?? 'Kategori #'.$category->id }}
+                        </label>
+                    @endforeach
+                </div>
+
+                <div class="muted" id="no-categories" hidden></div>
+            </fieldset>
 
             @foreach ($languages as $language)
                 @php($translation = $values->get($language->id))
@@ -98,4 +120,29 @@
             <a href="{{ route('admin.series.index') }}" class="btn btn-cancel">Vazgeç</a>
         </form>
     </div>
+
+    <script>
+        const appSelect = document.getElementById('app_id');
+        const emptyNote = document.getElementById('no-categories');
+
+        // Yalnızca seçili uygulamanın kategorileri gösterilir ve gönderilir.
+        function filterCategories() {
+            let visible = 0;
+
+            document.querySelectorAll('.check').forEach((label) => {
+                const show = label.dataset.app === appSelect.value;
+                label.hidden = !show;
+                label.querySelector('input').disabled = !show;
+                if (show) visible++;
+            });
+
+            emptyNote.hidden = visible > 0;
+            emptyNote.textContent = appSelect.value
+                ? 'Bu uygulamada henüz kategori yok.'
+                : 'Kategorileri görmek için önce uygulama seçin.';
+        }
+
+        appSelect.addEventListener('change', filterCategories);
+        filterCategories();
+    </script>
 @endsection
