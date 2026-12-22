@@ -55,6 +55,8 @@
                         class="{{ request()->routeIs('admin.developers') ? 'active' : '' }}">Geliştiriciler</a>
                     <a href="{{ route('admin.apps.index') }}"
                         class="{{ request()->routeIs('admin.apps*') ? 'active' : '' }}">Uygulamalar</a>
+                    <a href="{{ route('admin.series.index') }}"
+                        class="{{ request()->routeIs('admin.series*') ? 'active' : '' }}">Diziler</a>
                     <a href="{{ route('admin.languages.index') }}"
                         class="{{ request()->routeIs('admin.languages*') ? 'active' : '' }}">Diller</a>
                     <a href="{{ route('admin.ui-translations.index') }}"

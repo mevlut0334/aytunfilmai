@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AppController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperApplicationController;
 use App\Http\Controllers\Admin\LanguageController;
+use App\Http\Controllers\Admin\SeasonController;
+use App\Http\Controllers\Admin\SeriesController;
 use App\Http\Controllers\Admin\SuperAdminController;
 use App\Http\Controllers\Admin\UiTranslationController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +26,20 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::post('/uygulamalar', [AppController::class, 'store'])->name('apps.store');
         Route::get('/uygulamalar/{app}/duzenle', [AppController::class, 'edit'])->name('apps.edit');
         Route::put('/uygulamalar/{app}', [AppController::class, 'update'])->name('apps.update');
+
+        Route::get('/diziler', [SeriesController::class, 'index'])->name('series.index');
+        Route::get('/diziler/ekle', [SeriesController::class, 'create'])->name('series.create');
+        Route::post('/diziler', [SeriesController::class, 'store'])->name('series.store');
+        Route::get('/diziler/{series}/duzenle', [SeriesController::class, 'edit'])->name('series.edit');
+        Route::put('/diziler/{series}', [SeriesController::class, 'update'])->name('series.update');
+        Route::delete('/diziler/{series}', [SeriesController::class, 'destroy'])->name('series.destroy');
+
+        Route::get('/diziler/{series}/sezonlar', [SeasonController::class, 'index'])->name('seasons.index');
+        Route::get('/diziler/{series}/sezonlar/ekle', [SeasonController::class, 'create'])->name('seasons.create');
+        Route::post('/diziler/{series}/sezonlar', [SeasonController::class, 'store'])->name('seasons.store');
+        Route::get('/sezonlar/{season}/duzenle', [SeasonController::class, 'edit'])->name('seasons.edit');
+        Route::put('/sezonlar/{season}', [SeasonController::class, 'update'])->name('seasons.update');
+        Route::delete('/sezonlar/{season}', [SeasonController::class, 'destroy'])->name('seasons.destroy');
 
         Route::get('/diller', [LanguageController::class, 'index'])->name('languages.index');
         Route::get('/diller/ekle', [LanguageController::class, 'create'])->name('languages.create');
