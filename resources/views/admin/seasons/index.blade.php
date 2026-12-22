@@ -72,6 +72,7 @@
                             <td>{{ $filledLanguages->pluck('name')->join(', ') ?: '-' }}</td>
                             <td>
                                 <div class="actions">
+                                    <a href="{{ route('admin.episodes.index', $season) }}" class="btn btn-edit">Bölümler</a>
                                     <a href="{{ route('admin.seasons.edit', $season) }}" class="btn btn-edit">Düzenle</a>
 
                                     <form method="POST" action="{{ route('admin.seasons.destroy', $season) }}"

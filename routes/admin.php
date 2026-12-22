@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AppController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperApplicationController;
+use App\Http\Controllers\Admin\EpisodeController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\SeasonController;
 use App\Http\Controllers\Admin\SeriesController;
@@ -40,6 +41,13 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::get('/sezonlar/{season}/duzenle', [SeasonController::class, 'edit'])->name('seasons.edit');
         Route::put('/sezonlar/{season}', [SeasonController::class, 'update'])->name('seasons.update');
         Route::delete('/sezonlar/{season}', [SeasonController::class, 'destroy'])->name('seasons.destroy');
+
+        Route::get('/sezonlar/{season}/bolumler', [EpisodeController::class, 'index'])->name('episodes.index');
+        Route::get('/sezonlar/{season}/bolumler/ekle', [EpisodeController::class, 'create'])->name('episodes.create');
+        Route::post('/sezonlar/{season}/bolumler', [EpisodeController::class, 'store'])->name('episodes.store');
+        Route::get('/bolumler/{episode}/duzenle', [EpisodeController::class, 'edit'])->name('episodes.edit');
+        Route::put('/bolumler/{episode}', [EpisodeController::class, 'update'])->name('episodes.update');
+        Route::delete('/bolumler/{episode}', [EpisodeController::class, 'destroy'])->name('episodes.destroy');
 
         Route::get('/diller', [LanguageController::class, 'index'])->name('languages.index');
         Route::get('/diller/ekle', [LanguageController::class, 'create'])->name('languages.create');
