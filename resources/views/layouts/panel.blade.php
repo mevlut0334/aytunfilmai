@@ -17,6 +17,7 @@
         .topbar nav a.active { border-bottom: 2px solid #D4A017; padding-bottom: 2px; }
         .topbar .user { display: flex; align-items: center; gap: 16px; font-size: 14px; }
         .topbar button { background: transparent; color: #fff; border: 1px solid #4b5563; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+        .badge { background: #D4A017; color: #0F172A; border-radius: 999px; padding: 1px 7px; font-size: 12px; font-weight: 600; margin-left: 4px; }
         .content { max-width: 1100px; margin: 24px auto; padding: 0 24px; }
         .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); overflow-x: auto; }
         h1 { margin: 0 0 16px; font-size: 22px; }
@@ -41,21 +42,38 @@
             <div class="brand">@yield('panel_name', 'Panel')</div>
 
             @if (auth()->user()->isSuperAdmin())
+                @php
+                    $bekleyen = \App\Models\User::where('role', \App\Models\User::ROLE_DEVELOPER)
+                        ->where('status', \App\Models\User::STATUS_PENDING)
+                        ->count();
+
+                    // İşlenen talepler ve revizyon bekleyen bölümü olan talepler.
+                    $islenen = \App\Models\ContentRequest::where('status', \App\Models\ContentRequest::STATUS_PROCESSING)
+                        ->orWhereHas('episodes', fn ($query) => $query->where('approval_status', \App\Models\Episode::APPROVAL_REVISION))
+                        ->count();
+
+                    // Onaylanmış, yayın bekleyen bölümler.
+                    $onaylanan = \App\Models\Episode::where('approval_status', \App\Models\Episode::APPROVAL_APPROVED)
+                        ->where('is_published', false)
+                        ->count();
+                @endphp
+
                 <nav>
                     <a href="{{ route('admin.dashboard') }}"
                         class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Ana Sayfa</a>
-                    @php($bekleyen = \App\Models\User::where('role', \App\Models\User::ROLE_DEVELOPER)->where('status', \App\Models\User::STATUS_PENDING)->count())
                     <a href="{{ route('admin.applications') }}"
                         class="{{ request()->routeIs('admin.applications*') ? 'active' : '' }}">Başvurular @if ($bekleyen > 0)
-                            <span
-                                style="background: #D4A017; color: #0F172A; border-radius: 999px; padding: 1px 7px; font-size: 12px; font-weight: 600; margin-left: 4px;">{{ $bekleyen }}</span>
+                            <span class="badge">{{ $bekleyen }}</span>
                         @endif
                     </a>
-                    @php($islenen = \App\Models\ContentRequest::where('status', \App\Models\ContentRequest::STATUS_PROCESSING)->count())
                     <a href="{{ route('admin.requests.index') }}"
                         class="{{ request()->routeIs('admin.requests*') ? 'active' : '' }}">Talepler @if ($islenen > 0)
-                            <span
-                                style="background: #D4A017; color: #0F172A; border-radius: 999px; padding: 1px 7px; font-size: 12px; font-weight: 600; margin-left: 4px;">{{ $islenen }}</span>
+                            <span class="badge">{{ $islenen }}</span>
+                        @endif
+                    </a>
+                    <a href="{{ route('admin.approved.index') }}"
+                        class="{{ request()->routeIs('admin.approved*') ? 'active' : '' }}">Onaylananlar @if ($onaylanan > 0)
+                            <span class="badge">{{ $onaylanan }}</span>
                         @endif
                     </a>
                     <a href="{{ route('admin.developers') }}"

@@ -16,11 +16,12 @@
         .btn-unpublish { background: #6b7280; }
         .btn-premium { background: #D4A017; color: #0F172A; }
         .btn-free { background: #1d4ed8; }
-        .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .badge-state { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
         .badge-on { background: #dcfce7; color: #166534; }
         .badge-off { background: #f1f5f9; color: #475569; }
         .badge-premium { background: #fef3c7; color: #92400e; }
         .badge-free { background: #dbeafe; color: #1e40af; }
+        .badge-revision { background: #fee2e2; color: #991b1b; }
         .success { background: #dcfce7; color: #166534; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
         .muted { color: #6b7280; font-size: 13px; }
         .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
@@ -63,6 +64,7 @@
                         <th>Video eksik diller</th>
                         <th>Yayın</th>
                         <th>Tür</th>
+                        <th>Onay</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -88,9 +90,9 @@
                             <td>{{ $withoutVideo->pluck('name')->join(', ') ?: '-' }}</td>
                             <td>
                                 @if ($episode->is_published)
-                                    <span class="badge badge-on">Yayında</span>
+                                    <span class="badge-state badge-on">Yayında</span>
                                 @else
-                                    <span class="badge badge-off">Yayında değil</span>
+                                    <span class="badge-state badge-off">Yayında değil</span>
                                 @endif
 
                                 @if ($episode->published_at)
@@ -99,9 +101,20 @@
                             </td>
                             <td>
                                 @if ($episode->is_premium)
-                                    <span class="badge badge-premium">Premium</span>
+                                    <span class="badge-state badge-premium">Premium</span>
                                 @else
-                                    <span class="badge badge-free">Serbest</span>
+                                    <span class="badge-state badge-free">Serbest</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if ($episode->approval_status === \App\Models\Episode::APPROVAL_PENDING)
+                                    <span class="badge-state badge-premium">Onay bekliyor</span>
+                                @elseif ($episode->approval_status === \App\Models\Episode::APPROVAL_REVISION)
+                                    <span class="badge-state badge-revision">Revizyon istendi</span>
+                                @elseif ($episode->approval_status === \App\Models\Episode::APPROVAL_APPROVED)
+                                    <span class="badge-state badge-on">Onaylandı</span>
+                                @else
+                                    <span class="muted">-</span>
                                 @endif
                             </td>
                             <td>

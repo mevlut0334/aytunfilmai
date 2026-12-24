@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AppController;
+use App\Http\Controllers\Admin\ApprovedEpisodeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContentRequestController;
 use App\Http\Controllers\Admin\CreditController;
@@ -33,6 +34,9 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::post('/talepler/{contentRequest}/iptal', [ContentRequestController::class, 'cancel'])->name('requests.cancel');
         Route::post('/talepler/bolumler/{episode}/tekrar-onaya', [ContentRequestController::class, 'resubmit'])->name('requests.resubmit');
         Route::get('/talep-gorselleri/{image}', [ContentRequestController::class, 'image'])->name('requests.images.show');
+
+        Route::get('/onaylananlar', [ApprovedEpisodeController::class, 'index'])->name('approved.index');
+        Route::post('/onaylananlar/{episode}/yayin', [ApprovedEpisodeController::class, 'publish'])->name('approved.publish');
 
         Route::get('/uygulamalar', [AppController::class, 'index'])->name('apps.index');
         Route::get('/uygulamalar/ekle', [AppController::class, 'create'])->name('apps.create');
