@@ -5,6 +5,7 @@ use App\Http\Controllers\Developer\ContentRequestController;
 use App\Http\Controllers\Developer\ContentRequestImageController;
 use App\Http\Controllers\Developer\CreditController;
 use App\Http\Controllers\Developer\DashboardController;
+use App\Http\Controllers\Developer\EpisodeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'approved', 'role:developer'])
@@ -19,4 +20,7 @@ Route::middleware(['web', 'auth', 'approved', 'role:developer'])
         Route::get('/taleplerim/yeni', [ContentRequestController::class, 'create'])->name('requests.create');
         Route::post('/taleplerim', [ContentRequestController::class, 'store'])->name('requests.store');
         Route::get('/talep-gorselleri/{image}', [ContentRequestImageController::class, 'show'])->name('requests.images.show');
+
+        Route::get('/taleplerim/{contentRequest}/bolumler', [EpisodeController::class, 'index'])->name('requests.episodes');
+        Route::post('/bolumler/{episode}/onayla', [EpisodeController::class, 'approve'])->name('episodes.approve');
     });

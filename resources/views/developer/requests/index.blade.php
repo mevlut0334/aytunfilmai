@@ -19,6 +19,7 @@
         .thumb { width: 80px; font-size: 12px; color: #0F172A; text-decoration: none; overflow-wrap: anywhere; }
         .thumb img { display: block; width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e7eb; }
         .thumb span { display: block; color: #6b7280; }
+        .episodes-link { display: block; margin-top: 4px; white-space: nowrap; }
     </style>
 
     @php
@@ -89,7 +90,12 @@
                                     </div>
                                 @endif
                             </td>
-                            <td>{{ $contentRequest->episodes_count }} / {{ $contentRequest->episode_count }}</td>
+                            <td>
+                                {{ $contentRequest->episodes_count }} / {{ $contentRequest->episode_count }}
+                                @if ($contentRequest->episodes_count > 0)
+                                    <a class="episodes-link" href="{{ route('developer.requests.episodes', $contentRequest) }}">Bölümleri gör</a>
+                                @endif
+                            </td>
                             <td>{{ $contentRequest->statusLabel() }}</td>
                         </tr>
                     @endforeach
