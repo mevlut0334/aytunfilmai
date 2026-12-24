@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Admin\AppController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CreditController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperApplicationController;
 use App\Http\Controllers\Admin\EpisodeController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\SeasonController;
 use App\Http\Controllers\Admin\SeriesController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SuperAdminController;
 use App\Http\Controllers\Admin\UiTranslationController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +24,9 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::post('/basvurular/{user}/onayla', [DeveloperApplicationController::class, 'approve'])->name('applications.approve');
         Route::post('/basvurular/{user}/reddet', [DeveloperApplicationController::class, 'reject'])->name('applications.reject');
         Route::get('/gelistiriciler', [DeveloperApplicationController::class, 'developers'])->name('developers');
+
+        Route::get('/gelistiriciler/{user}/bakiye', [CreditController::class, 'show'])->name('credits.show');
+        Route::post('/gelistiriciler/{user}/bakiye', [CreditController::class, 'store'])->name('credits.store');
 
         Route::get('/uygulamalar', [AppController::class, 'index'])->name('apps.index');
         Route::get('/uygulamalar/ekle', [AppController::class, 'create'])->name('apps.create');
@@ -73,6 +78,9 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::get('/metinler/{key}/duzenle', [UiTranslationController::class, 'edit'])->name('ui-translations.edit');
         Route::put('/metinler/{key}', [UiTranslationController::class, 'update'])->name('ui-translations.update');
         Route::delete('/metinler/{key}', [UiTranslationController::class, 'destroy'])->name('ui-translations.destroy');
+
+        Route::get('/ayarlar', [SettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/ayarlar', [SettingController::class, 'update'])->name('settings.update');
 
         Route::get('/super-adminler', [SuperAdminController::class, 'index'])->name('super-admins');
         Route::post('/super-adminler', [SuperAdminController::class, 'store'])->name('super-admins.store');
