@@ -89,7 +89,7 @@
                                     </div>
                                 @endif
                             </td>
-                            <td>{{ $contentRequest->episode_count }}</td>
+                            <td>{{ $contentRequest->episodes_count }} / {{ $contentRequest->episode_count }}</td>
                             <td>{{ $contentRequest->statusLabel() }}</td>
                         </tr>
                     @endforeach

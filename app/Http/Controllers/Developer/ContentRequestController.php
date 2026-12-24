@@ -33,6 +33,7 @@ class ContentRequestController extends Controller
 
         // Yalnızca kendi açtığı ve hâlâ kendisine ait uygulamaların talepleri.
         $requests = ContentRequest::with(['app', 'series.translations'])
+            ->withCount('episodes') // Teslim edilen bölüm sayısı: episodes_count
             ->where('developer_id', $developer->id)
             ->whereIn('app_id', $developer->apps()->pluck('id'))
             ->latest()
