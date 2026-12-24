@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ContentRequest;
 use App\Models\Episode;
 use App\Models\Language;
 use App\Models\Season;
@@ -10,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class EpisodeController extends Controller
@@ -37,6 +39,7 @@ class EpisodeController extends Controller
             'durations' => collect(),
             'nextNumber' => (int) $season->episodes()->max('number') + 1,
             'languages' => $this->languages(),
+            'openRequests' => $this->openRequests($season),
         ]);
     }
 
@@ -44,9 +47,33 @@ class EpisodeController extends Controller
     {
         $languages = $this->languages();
 
-        $data = $request->validate($this->rules($season, $languages), $this->messages());
+        $rules = $this->rules($season, $languages);
+        $rules['content_request_id'] = ['nullable', Rule::in($this->openRequests($season)->pluck('id'))];
 
-        DB::transaction(function () use ($season, $data, $languages) {
+        $data = $request->validate($rules, $this->messages());
+
+        $requestId = $data['content_request_id'] ?? null;
+
+        if ($requestId && collect($data['translations'])->pluck('video_url')->filter()->isEmpty()) {
+            throw ValidationException::withMessages([
+                'content_request_id' => 'Talebe bölüm eklemek için en az bir video linki girin.',
+            ]);
+        }
+
+        DB::transaction(function () use ($season, $data, $languages, $requestId) {
+            $contentRequest = null;
+
+            if ($requestId) {
+                // Aynı anda iptal ya da ikinci ekleme olmasın diye talep satırı kilitlenir.
+                $contentRequest = ContentRequest::whereKey($requestId)->lockForUpdate()->firstOrFail();
+
+                if ($contentRequest->status !== ContentRequest::STATUS_PROCESSING) {
+                    throw ValidationException::withMessages([
+                        'content_request_id' => 'Bu talep artık işlenmiyor.',
+                    ]);
+                }
+            }
+
             // Bölümün uygulaması her zaman sezonundan alınır.
             $episode = Episode::create([
                 'app_id' => $season->app_id,
@@ -56,6 +83,18 @@ class EpisodeController extends Controller
 
             $this->saveTranslations($episode, $data['translations'], $languages);
             $this->saveVideos($episode, $data['translations'], $languages);
+
+            if ($contentRequest) {
+                // Bu alanlar fillable olmadığı için doğrudan atanır.
+                $episode->content_request_id = $contentRequest->id;
+                $episode->approval_status = Episode::APPROVAL_PENDING;
+                $episode->save();
+
+                if ($contentRequest->episodes()->count() >= $contentRequest->episode_count) {
+                    $contentRequest->status = ContentRequest::STATUS_COMPLETED;
+                    $contentRequest->save();
+                }
+            }
         });
 
         return redirect()->route('admin.episodes.index', $season)
@@ -75,6 +114,7 @@ class EpisodeController extends Controller
             'durations' => $videos->map(fn ($video) => $this->formatDuration($video->duration_seconds)),
             'nextNumber' => $episode->number,
             'languages' => $this->languages(),
+            'openRequests' => collect(),
         ]);
     }
 
@@ -131,11 +171,45 @@ class EpisodeController extends Controller
     {
         $seasonId = $episode->season_id;
 
-        // Çeviriler ve videolar veritabanında bölümle birlikte silinir (cascade).
-        $episode->delete();
+        DB::transaction(function () use ($episode) {
+            $contentRequest = $episode->content_request_id
+                ? ContentRequest::whereKey($episode->content_request_id)->lockForUpdate()->first()
+                : null;
+
+            // Çeviriler ve videolar veritabanında bölümle birlikte silinir (cascade).
+            $episode->delete();
+
+            // Eksilen bölüm yeniden yüklenebilsin diye talep tekrar açılır.
+            if ($contentRequest?->status === ContentRequest::STATUS_COMPLETED) {
+                $contentRequest->status = ContentRequest::STATUS_PROCESSING;
+                $contentRequest->save();
+            }
+        });
 
         return redirect()->route('admin.episodes.index', $seasonId)
             ->with('success', 'Bölüm silindi.');
+    }
+
+    // Bu sezona bölüm eklenebilecek, hâlâ işlenen talepler.
+    private function openRequests(Season $season)
+    {
+        return ContentRequest::where('app_id', $season->app_id)
+            ->where('status', ContentRequest::STATUS_PROCESSING)
+            ->where(function ($query) use ($season) {
+                // Devam talebi: yalnızca kendi dizisi.
+                $query->where(fn ($continuation) => $continuation
+                    ->where('is_continuation', true)
+                    ->where('series_id', $season->series_id))
+                    // Yeni dizi talebi: henüz bölümü yok ya da bölümleri bu dizide.
+                    ->orWhere(fn ($new) => $new
+                        ->where('is_continuation', false)
+                        ->where(fn ($episodes) => $episodes
+                            ->whereDoesntHave('episodes')
+                            ->orWhereHas('episodes.season', fn ($s) => $s->where('series_id', $season->series_id))));
+            })
+            ->withCount('episodes')
+            ->orderBy('id')
+            ->get();
     }
 
     private function languages()
@@ -174,6 +248,7 @@ class EpisodeController extends Controller
     private function messages(): array
     {
         return [
+            'content_request_id.in' => 'Seçilen talep bu diziye bölüm eklemek için uygun değil.',
             'number.required' => 'Bölüm numarası zorunludur.',
             'number.integer' => 'Bölüm numarası tam sayı olmalıdır.',
             'number.min' => 'Bölüm numarası en az 1 olmalıdır.',

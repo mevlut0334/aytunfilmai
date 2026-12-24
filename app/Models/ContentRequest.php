@@ -43,6 +43,11 @@ class ContentRequest extends Model
         return $this->belongsTo(Series::class);
     }
 
+    public function episodes(): HasMany
+    {
+        return $this->hasMany(Episode::class);
+    }
+
     public function creditTransactions(): HasMany
     {
         return $this->hasMany(CreditTransaction::class);

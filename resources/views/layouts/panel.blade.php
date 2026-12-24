@@ -51,6 +51,13 @@
                                 style="background: #D4A017; color: #0F172A; border-radius: 999px; padding: 1px 7px; font-size: 12px; font-weight: 600; margin-left: 4px;">{{ $bekleyen }}</span>
                         @endif
                     </a>
+                    @php($islenen = \App\Models\ContentRequest::where('status', \App\Models\ContentRequest::STATUS_PROCESSING)->count())
+                    <a href="{{ route('admin.requests.index') }}"
+                        class="{{ request()->routeIs('admin.requests*') ? 'active' : '' }}">Talepler @if ($islenen > 0)
+                            <span
+                                style="background: #D4A017; color: #0F172A; border-radius: 999px; padding: 1px 7px; font-size: 12px; font-weight: 600; margin-left: 4px;">{{ $islenen }}</span>
+                        @endif
+                    </a>
                     <a href="{{ route('admin.developers') }}"
                         class="{{ request()->routeIs('admin.developers', 'admin.credits*') ? 'active' : '' }}">Geliştiriciler</a>
                     <a href="{{ route('admin.apps.index') }}"

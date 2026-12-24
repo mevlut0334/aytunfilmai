@@ -13,7 +13,11 @@ class Episode extends Model
     use BelongsToApp;
     use HasTranslations;
 
-    // is_published, is_premium ve published_at bilerek fillable değil.
+    public const APPROVAL_PENDING = 'pending';   // Onay bekliyor
+    public const APPROVAL_REVISION = 'revision'; // Revizyon istendi
+    public const APPROVAL_APPROVED = 'approved'; // Onaylandı
+
+    // is_published, is_premium, published_at, content_request_id ve approval_status bilerek fillable değil.
     protected $fillable = [
         'app_id',
         'season_id',
@@ -32,6 +36,11 @@ class Episode extends Model
     public function season(): BelongsTo
     {
         return $this->belongsTo(Season::class);
+    }
+
+    public function contentRequest(): BelongsTo
+    {
+        return $this->belongsTo(ContentRequest::class);
     }
 
     public function translations(): HasMany

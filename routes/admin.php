@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AppController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ContentRequestController;
 use App\Http\Controllers\Admin\CreditController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperApplicationController;
@@ -27,6 +28,10 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
 
         Route::get('/gelistiriciler/{user}/bakiye', [CreditController::class, 'show'])->name('credits.show');
         Route::post('/gelistiriciler/{user}/bakiye', [CreditController::class, 'store'])->name('credits.store');
+
+        Route::get('/talepler', [ContentRequestController::class, 'index'])->name('requests.index');
+        Route::post('/talepler/{contentRequest}/iptal', [ContentRequestController::class, 'cancel'])->name('requests.cancel');
+        Route::get('/talep-gorselleri/{image}', [ContentRequestController::class, 'image'])->name('requests.images.show');
 
         Route::get('/uygulamalar', [AppController::class, 'index'])->name('apps.index');
         Route::get('/uygulamalar/ekle', [AppController::class, 'create'])->name('apps.create');

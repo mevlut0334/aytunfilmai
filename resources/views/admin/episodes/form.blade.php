@@ -12,7 +12,7 @@
         .muted { color: #6b7280; font-size: 13px; margin-top: 4px; }
         .field { margin-bottom: 12px; max-width: 600px; }
         .field label { display: block; font-size: 14px; margin-bottom: 4px; }
-        .field input, .field textarea { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; font-family: inherit; background: #fff; }
+        .field input, .field textarea, .field select { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; font-family: inherit; background: #fff; }
         fieldset { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin: 0 0 16px; min-width: 0; }
         legend { font-weight: 600; font-size: 14px; padding: 0 6px; }
     </style>
@@ -38,6 +38,23 @@
                 <label for="number">Bölüm numarası</label>
                 <input id="number" type="number" name="number" value="{{ old('number', $nextNumber) }}" min="1" max="999" required>
             </div>
+
+            @if (! $episode && $openRequests->isNotEmpty())
+                <div class="field">
+                    <label for="content_request_id">Talep</label>
+                    <select id="content_request_id" name="content_request_id">
+                        <option value="">Talepsiz (kendi eklemem)</option>
+                        @foreach ($openRequests as $openRequest)
+                            <option value="{{ $openRequest->id }}" @selected(old('content_request_id') == $openRequest->id)>
+                                #{{ $openRequest->id }} - {{ $openRequest->is_continuation ? 'Devam' : 'Yeni dizi' }}
+                                - {{ $openRequest->episodes_count }} / {{ $openRequest->episode_count }} bölüm
+                                - {{ \Illuminate\Support\Str::limit($openRequest->note, 60) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="muted">Talep seçersen bölüm geliştiriciye "Onay bekliyor" olarak düşer. En az bir video linki gerekir.</div>
+                </div>
+            @endif
 
             @foreach ($languages as $language)
                 @php
