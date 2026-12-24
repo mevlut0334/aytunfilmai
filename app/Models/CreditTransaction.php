@@ -9,12 +9,13 @@ class CreditTransaction extends Model
 {
     public const TYPE_PURCHASE = 'purchase'; // Shopier satın alması
     public const TYPE_MANUAL = 'manual';     // Süper admin düzeltmesi
-    public const TYPE_REQUEST = 'request';   // Talep harcaması
+    public const TYPE_REQUEST = 'request';   // Talep harcaması ve iadesi
 
     protected $fillable = [
         'developer_id',
         'amount',
         'type',
+        'content_request_id',
         'note',
         'created_by',
     ];
@@ -34,5 +35,10 @@ class CreditTransaction extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function contentRequest(): BelongsTo
+    {
+        return $this->belongsTo(ContentRequest::class);
     }
 }

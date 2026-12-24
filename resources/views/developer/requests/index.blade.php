@@ -1,0 +1,76 @@
+@extends('layouts.panel')
+
+@section('title', 'Taleplerim')
+@section('panel_name', 'Geliştirici Paneli')
+
+@section('content')
+    <style>
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e5e7eb; font-size: 14px; vertical-align: top; }
+        th { color: #6b7280; font-weight: 600; }
+        .btn { display: inline-block; padding: 8px 16px; border-radius: 6px; background: #D4A017; color: #0F172A; text-decoration: none; font-size: 13px; }
+        .success { background: #dcfce7; color: #166534; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+        .error { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+        .muted { color: #6b7280; font-size: 14px; }
+        .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+        .head h1 { margin: 0; }
+        .note { max-width: 360px; white-space: pre-line; overflow-wrap: anywhere; }
+    </style>
+
+    @if (session('status'))
+        <div class="success">{{ session('status') }}</div>
+    @endif
+
+    @if ($errors->any())
+        <div class="error">
+            @foreach ($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+        </div>
+    @endif
+
+    <div class="card">
+        <div class="head">
+            <h1>Taleplerim</h1>
+            <a href="{{ route('developer.requests.create') }}" class="btn">Yeni Talep</a>
+        </div>
+        <p class="muted">Üretebileceğin bölüm: {{ $balance }}</p>
+
+        @if ($requests->isEmpty())
+            <p class="muted">Henüz talebin yok.</p>
+        @else
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Tarih</th>
+                        <th>Uygulama</th>
+                        <th>Dizi</th>
+                        <th>Konu / Senaryo</th>
+                        <th>Bölüm</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($requests as $contentRequest)
+                        <tr>
+                            <td>#{{ $contentRequest->id }}</td>
+                            <td>{{ $contentRequest->created_at?->format('d.m.Y H:i') ?? '-' }}</td>
+                            <td>{{ $contentRequest->app->name }}</td>
+                            <td>
+                                @if ($contentRequest->is_continuation)
+                                    Devam: {{ $contentRequest->series?->translated('title', $language) ?? 'silinmiş dizi' }}
+                                @else
+                                    Yeni dizi
+                                @endif
+                            </td>
+                            <td><div class="note">{{ $contentRequest->note }}</div></td>
+                            <td>{{ $contentRequest->episode_count }}</td>
+                            <td>{{ $contentRequest->statusLabel() }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </div>
+@endsection
