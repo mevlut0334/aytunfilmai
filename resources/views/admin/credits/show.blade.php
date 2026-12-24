@@ -100,7 +100,7 @@
                         <tr>
                             <td>{{ $transaction->created_at?->format('d.m.Y H:i') ?? '-' }}</td>
                             <td class="{{ $transaction->amount > 0 ? 'plus' : 'minus' }}">{{ $transaction->amount > 0 ? '+' : '' }}{{ $transaction->amount }}</td>
-                            <td>{{ ['purchase' => 'Satın alma', 'manual' => 'Manuel düzeltme', 'request' => 'Talep harcaması'][$transaction->type] ?? $transaction->type }}</td>
+                            <td>{{ ['purchase' => 'Satın alma', 'manual' => 'Manuel düzeltme', 'request' => 'Talep'][$transaction->type] ?? $transaction->type }}</td>
                             <td>{{ $transaction->note ?? '-' }}</td>
                             <td>{{ $transaction->creator?->name ?? '-' }}</td>
                         </tr>

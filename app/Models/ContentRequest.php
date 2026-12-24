@@ -48,6 +48,11 @@ class ContentRequest extends Model
         return $this->hasMany(CreditTransaction::class);
     }
 
+    public function images(): HasMany
+    {
+        return $this->hasMany(ContentRequestImage::class);
+    }
+
     public function statusLabel(): string
     {
         return match ($this->status) {

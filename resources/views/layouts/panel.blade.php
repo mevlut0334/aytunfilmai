@@ -74,6 +74,8 @@
                         class="{{ request()->routeIs('developer.dashboard') ? 'active' : '' }}">Ana Sayfa</a>
                     <a href="{{ route('developer.apps') }}"
                         class="{{ request()->routeIs('developer.apps') ? 'active' : '' }}">Uygulamalarım</a>
+                    <a href="{{ route('developer.requests.index') }}"
+                        class="{{ request()->routeIs('developer.requests*') ? 'active' : '' }}">Taleplerim</a>
                     <a href="{{ route('developer.credits') }}"
                         class="{{ request()->routeIs('developer.credits') ? 'active' : '' }}">Bakiye</a>
                 </nav>
