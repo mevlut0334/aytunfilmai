@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContentRequest;
 use App\Models\ContentRequestImage;
 use App\Models\CreditTransaction;
+use App\Models\Episode;
 use App\Models\Language;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
@@ -19,10 +20,21 @@ class ContentRequestController extends Controller
 {
     public function index(): View
     {
-        // Yalnızca işlenen talepler, en yeni en üstte.
-        $requests = ContentRequest::with(['app', 'developer', 'series.translations', 'images'])
+        $revision = fn ($query) => $query->where('approval_status', Episode::APPROVAL_REVISION);
+
+        // İşlenen talepler ve revizyon bekleyen bölümü olan talepler, en yeni en üstte.
+        $requests = ContentRequest::with([
+            'app',
+            'developer',
+            'series.translations',
+            'images',
+            // Yalnızca revizyon istenen bölümler yüklenir.
+            'episodes' => fn ($query) => $revision($query)->with(['season.series.translations'])->orderBy('number'),
+        ])
             ->withCount('episodes')
-            ->where('status', ContentRequest::STATUS_PROCESSING)
+            ->where(fn ($query) => $query
+                ->where('status', ContentRequest::STATUS_PROCESSING)
+                ->orWhereHas('episodes', $revision))
             ->latest()
             ->orderByDesc('id')
             ->get();
@@ -31,6 +43,22 @@ class ContentRequestController extends Controller
             'requests' => $requests,
             'language' => Language::where('is_default', true)->firstOrFail(),
         ]);
+    }
+
+    // Düzeltilen bölümü geliştiricinin onayına yeniden gönderir.
+    public function resubmit(Episode $episode): RedirectResponse
+    {
+        $updated = Episode::whereKey($episode->id)
+            ->where('approval_status', Episode::APPROVAL_REVISION)
+            ->update(['approval_status' => Episode::APPROVAL_PENDING]);
+
+        if ($updated === 0) {
+            return redirect()->route('admin.requests.index')
+                ->withErrors(['request' => 'Bu bölüm revizyon beklemiyor.']);
+        }
+
+        return redirect()->route('admin.requests.index')
+            ->with('status', "{$episode->number}. bölüm tekrar onaya gönderildi.");
     }
 
     public function cancel(Request $request, ContentRequest $contentRequest): RedirectResponse

@@ -35,17 +35,15 @@ class EpisodeController extends Controller
 
     public function approve(Request $request, Episode $episode): RedirectResponse
     {
-        $contentRequest = $episode->contentRequest;
-
-        // Talebe bağlı olmayan bölümü geliştirici göremez.
-        abort_if($contentRequest === null, 404);
-
-        $this->authorizeRequest($request->user(), $contentRequest);
+        $contentRequest = $this->requestOf($request->user(), $episode);
 
         // Yalnızca "onay bekliyor" olan bölüm onaylanır; çift tıklama ikinci kez işlem yapmaz.
         $approved = Episode::whereKey($episode->id)
             ->where('approval_status', Episode::APPROVAL_PENDING)
-            ->update(['approval_status' => Episode::APPROVAL_APPROVED]);
+            ->update([
+                'approval_status' => Episode::APPROVAL_APPROVED,
+                'revision_note' => null,
+            ]);
 
         $redirect = redirect()->route('developer.requests.episodes', $contentRequest);
 
@@ -54,6 +52,47 @@ class EpisodeController extends Controller
         }
 
         return $redirect->with('status', "{$episode->number}. bölüm onaylandı.");
+    }
+
+    public function requestRevision(Request $request, Episode $episode): RedirectResponse
+    {
+        $contentRequest = $this->requestOf($request->user(), $episode);
+
+        $data = $request->validate(
+            ['revision_note' => ['required', 'string', 'max:2000']],
+            [
+                'revision_note.required' => 'Revizyon notu zorunludur.',
+                'revision_note.max' => 'Revizyon notu en fazla 2000 karakter olabilir.',
+            ]
+        );
+
+        // Yalnızca "onay bekliyor" olan bölüm için revizyon istenebilir.
+        $updated = Episode::whereKey($episode->id)
+            ->where('approval_status', Episode::APPROVAL_PENDING)
+            ->update([
+                'approval_status' => Episode::APPROVAL_REVISION,
+                'revision_note' => $data['revision_note'],
+            ]);
+
+        $redirect = redirect()->route('developer.requests.episodes', $contentRequest);
+
+        if ($updated === 0) {
+            return $redirect->withErrors(['episode' => 'Bu bölüm onay beklemiyor.']);
+        }
+
+        return $redirect->with('status', "{$episode->number}. bölüm için revizyon istendi.");
+    }
+
+    // Bölümün talebini döndürür. Talepsiz ya da başkasına ait bölümde 404.
+    private function requestOf(User $developer, Episode $episode): ContentRequest
+    {
+        $contentRequest = $episode->contentRequest;
+
+        abort_if($contentRequest === null, 404);
+
+        $this->authorizeRequest($developer, $contentRequest);
+
+        return $contentRequest;
     }
 
     // Yalnızca kendi açtığı ve hâlâ kendisine ait uygulamanın talebi. Aksi halde 404.

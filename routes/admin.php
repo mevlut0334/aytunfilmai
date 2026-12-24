@@ -31,6 +31,7 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
 
         Route::get('/talepler', [ContentRequestController::class, 'index'])->name('requests.index');
         Route::post('/talepler/{contentRequest}/iptal', [ContentRequestController::class, 'cancel'])->name('requests.cancel');
+        Route::post('/talepler/bolumler/{episode}/tekrar-onaya', [ContentRequestController::class, 'resubmit'])->name('requests.resubmit');
         Route::get('/talep-gorselleri/{image}', [ContentRequestController::class, 'image'])->name('requests.images.show');
 
         Route::get('/uygulamalar', [AppController::class, 'index'])->name('apps.index');

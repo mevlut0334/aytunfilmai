@@ -23,4 +23,5 @@ Route::middleware(['web', 'auth', 'approved', 'role:developer'])
 
         Route::get('/taleplerim/{contentRequest}/bolumler', [EpisodeController::class, 'index'])->name('requests.episodes');
         Route::post('/bolumler/{episode}/onayla', [EpisodeController::class, 'approve'])->name('episodes.approve');
+        Route::post('/bolumler/{episode}/revizyon', [EpisodeController::class, 'requestRevision'])->name('episodes.revision');
     });
