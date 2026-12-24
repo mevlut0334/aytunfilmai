@@ -61,4 +61,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(App::class, 'developer_id');
     }
+
+    /**
+     * Geliştiricinin bölüm bakiyesi hareketleri.
+     */
+    public function creditTransactions(): HasMany
+    {
+        return $this->hasMany(CreditTransaction::class, 'developer_id');
+    }
+
+    /**
+     * Kalan bölüm hakkı: tüm hareketlerin toplamı.
+     */
+    public function creditBalance(): int
+    {
+        return (int) $this->creditTransactions()->sum('amount');
+    }
 }
