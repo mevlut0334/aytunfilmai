@@ -49,6 +49,8 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::get('/bolumler/{episode}/duzenle', [EpisodeController::class, 'edit'])->name('episodes.edit');
         Route::put('/bolumler/{episode}', [EpisodeController::class, 'update'])->name('episodes.update');
         Route::delete('/bolumler/{episode}', [EpisodeController::class, 'destroy'])->name('episodes.destroy');
+        Route::post('/bolumler/{episode}/yayin', [EpisodeController::class, 'togglePublish'])->name('episodes.publish');
+        Route::post('/bolumler/{episode}/premium', [EpisodeController::class, 'togglePremium'])->name('episodes.premium');
 
         Route::get('/kategoriler', [CategoryController::class, 'index'])->name('categories.index');
         Route::get('/kategoriler/ekle', [CategoryController::class, 'create'])->name('categories.create');

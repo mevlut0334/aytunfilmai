@@ -8,10 +8,19 @@
         table { width: 100%; border-collapse: collapse; }
         th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
         th { color: #6b7280; font-weight: 600; }
-        .btn { display: inline-block; padding: 6px 12px; border: 0; border-radius: 6px; color: #fff; cursor: pointer; font-size: 13px; text-decoration: none; }
+        .btn { display: inline-block; padding: 6px 12px; border: 0; border-radius: 6px; color: #fff; cursor: pointer; font-size: 13px; text-decoration: none; white-space: nowrap; }
         .btn-create { background: #D4A017; color: #0F172A; padding: 8px 16px; }
         .btn-edit { background: #0F172A; }
         .btn-delete { background: #b91c1c; }
+        .btn-publish { background: #15803d; }
+        .btn-unpublish { background: #6b7280; }
+        .btn-premium { background: #D4A017; color: #0F172A; }
+        .btn-free { background: #1d4ed8; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .badge-on { background: #dcfce7; color: #166534; }
+        .badge-off { background: #f1f5f9; color: #475569; }
+        .badge-premium { background: #fef3c7; color: #92400e; }
+        .badge-free { background: #dbeafe; color: #1e40af; }
         .success { background: #dcfce7; color: #166534; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
         .muted { color: #6b7280; font-size: 13px; }
         .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
@@ -52,6 +61,8 @@
                         <th>Başlık</th>
                         <th>Video olan diller</th>
                         <th>Video eksik diller</th>
+                        <th>Yayın</th>
+                        <th>Tür</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -76,7 +87,39 @@
                             <td>{{ $withVideo->pluck('name')->join(', ') ?: '-' }}</td>
                             <td>{{ $withoutVideo->pluck('name')->join(', ') ?: '-' }}</td>
                             <td>
+                                @if ($episode->is_published)
+                                    <span class="badge badge-on">Yayında</span>
+                                @else
+                                    <span class="badge badge-off">Yayında değil</span>
+                                @endif
+
+                                @if ($episode->published_at)
+                                    <div class="muted">İlk yayın: {{ $episode->published_at->format('d.m.Y H:i') }}</div>
+                                @endif
+                            </td>
+                            <td>
+                                @if ($episode->is_premium)
+                                    <span class="badge badge-premium">Premium</span>
+                                @else
+                                    <span class="badge badge-free">Serbest</span>
+                                @endif
+                            </td>
+                            <td>
                                 <div class="actions">
+                                    <form method="POST" action="{{ route('admin.episodes.publish', $episode) }}">
+                                        @csrf
+                                        <button type="submit" class="btn {{ $episode->is_published ? 'btn-unpublish' : 'btn-publish' }}">
+                                            {{ $episode->is_published ? 'Pasife al' : 'Yayına al' }}
+                                        </button>
+                                    </form>
+
+                                    <form method="POST" action="{{ route('admin.episodes.premium', $episode) }}">
+                                        @csrf
+                                        <button type="submit" class="btn {{ $episode->is_premium ? 'btn-free' : 'btn-premium' }}">
+                                            {{ $episode->is_premium ? 'Serbest yap' : 'Premium yap' }}
+                                        </button>
+                                    </form>
+
                                     <a href="{{ route('admin.episodes.edit', $episode) }}" class="btn btn-edit">Düzenle</a>
 
                                     <form method="POST" action="{{ route('admin.episodes.destroy', $episode) }}"

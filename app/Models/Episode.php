@@ -13,11 +13,21 @@ class Episode extends Model
     use BelongsToApp;
     use HasTranslations;
 
+    // is_published, is_premium ve published_at bilerek fillable değil.
     protected $fillable = [
         'app_id',
         'season_id',
         'number',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_published' => 'boolean',
+            'is_premium' => 'boolean',
+            'published_at' => 'datetime',
+        ];
+    }
 
     public function season(): BelongsTo
     {

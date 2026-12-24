@@ -95,6 +95,38 @@ class EpisodeController extends Controller
             ->with('success', 'Bölüm güncellendi.');
     }
 
+    public function togglePublish(Episode $episode): RedirectResponse
+    {
+        $episode->is_published = ! $episode->is_published;
+
+        // published_at yalnızca ilk yayında yazılır, sonradan değişmez.
+        if ($episode->is_published) {
+            $episode->published_at ??= now();
+        }
+
+        $episode->save();
+
+        $message = $episode->is_published
+            ? "{$episode->number}. bölüm yayına alındı."
+            : "{$episode->number}. bölüm pasife alındı.";
+
+        return redirect()->route('admin.episodes.index', $episode->season_id)
+            ->with('success', $message);
+    }
+
+    public function togglePremium(Episode $episode): RedirectResponse
+    {
+        $episode->is_premium = ! $episode->is_premium;
+        $episode->save();
+
+        $message = $episode->is_premium
+            ? "{$episode->number}. bölüm premium yapıldı."
+            : "{$episode->number}. bölüm serbest yapıldı.";
+
+        return redirect()->route('admin.episodes.index', $episode->season_id)
+            ->with('success', $message);
+    }
+
     public function destroy(Episode $episode): RedirectResponse
     {
         $seasonId = $episode->season_id;
