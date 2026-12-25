@@ -76,6 +76,8 @@
                             <span class="badge">{{ $onaylanan }}</span>
                         @endif
                     </a>
+                    <a href="{{ route('admin.autonomous.index') }}"
+                        class="{{ request()->routeIs('admin.autonomous*') ? 'active' : '' }}">Otonom</a>
                     <a href="{{ route('admin.developers') }}"
                         class="{{ request()->routeIs('admin.developers', 'admin.credits*') ? 'active' : '' }}">Geliştiriciler</a>
                     <a href="{{ route('admin.apps.index') }}"

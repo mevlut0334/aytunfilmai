@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AppController;
 use App\Http\Controllers\Admin\ApprovedEpisodeController;
+use App\Http\Controllers\Admin\AutonomousController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContentRequestController;
 use App\Http\Controllers\Admin\CreditController;
@@ -37,6 +38,10 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
 
         Route::get('/onaylananlar', [ApprovedEpisodeController::class, 'index'])->name('approved.index');
         Route::post('/onaylananlar/{episode}/yayin', [ApprovedEpisodeController::class, 'publish'])->name('approved.publish');
+
+        Route::get('/otonom', [AutonomousController::class, 'index'])->name('autonomous.index');
+        Route::post('/otonom/{app}/kalan', [AutonomousController::class, 'updateRemaining'])->name('autonomous.remaining');
+        Route::post('/otonom/{app}/yeni-dongu', [AutonomousController::class, 'newCycle'])->name('autonomous.cycle');
 
         Route::get('/uygulamalar', [AppController::class, 'index'])->name('apps.index');
         Route::get('/uygulamalar/ekle', [AppController::class, 'create'])->name('apps.create');

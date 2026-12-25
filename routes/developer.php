@@ -14,6 +14,8 @@ Route::middleware(['web', 'auth', 'approved', 'role:developer'])
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/uygulamalarim', [AppController::class, 'index'])->name('apps');
+        Route::post('/uygulamalarim/{app}/direkt-yayin', [AppController::class, 'toggleDirectPublish'])->name('apps.direct-publish');
+        Route::post('/uygulamalarim/{app}/otonom', [AppController::class, 'updateAutonomous'])->name('apps.autonomous');
         Route::get('/bakiye', [CreditController::class, 'index'])->name('credits');
 
         Route::get('/taleplerim', [ContentRequestController::class, 'index'])->name('requests.index');

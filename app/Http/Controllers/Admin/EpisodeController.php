@@ -60,8 +60,9 @@ class EpisodeController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($season, $data, $languages, $requestId) {
+        $directApproved = DB::transaction(function () use ($season, $data, $languages, $requestId) {
             $contentRequest = null;
+            $directApproved = false;
 
             if ($requestId) {
                 // Aynı anda iptal ya da ikinci ekleme olmasın diye talep satırı kilitlenir.
@@ -85,9 +86,14 @@ class EpisodeController extends Controller
             $this->saveVideos($episode, $data['translations'], $languages);
 
             if ($contentRequest) {
+                // Direkt yayın açıksa geliştirici onayı beklenmez.
+                $directApproved = $contentRequest->app->direct_publish;
+
                 // Bu alanlar fillable olmadığı için doğrudan atanır.
                 $episode->content_request_id = $contentRequest->id;
-                $episode->approval_status = Episode::APPROVAL_PENDING;
+                $episode->approval_status = $directApproved
+                    ? Episode::APPROVAL_APPROVED
+                    : Episode::APPROVAL_PENDING;
                 $episode->save();
 
                 if ($contentRequest->episodes()->count() >= $contentRequest->episode_count) {
@@ -95,10 +101,14 @@ class EpisodeController extends Controller
                     $contentRequest->save();
                 }
             }
+
+            return $directApproved;
         });
 
         return redirect()->route('admin.episodes.index', $season)
-            ->with('success', 'Bölüm eklendi.');
+            ->with('success', $directApproved
+                ? 'Bölüm eklendi ve direkt yayın ayarı açık olduğu için onaylandı.'
+                : 'Bölüm eklendi.');
     }
 
     public function edit(Episode $episode): View
