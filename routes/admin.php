@@ -9,10 +9,12 @@ use App\Http\Controllers\Admin\CreditController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperApplicationController;
 use App\Http\Controllers\Admin\EpisodeController;
+use App\Http\Controllers\Admin\HomeSectionController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\SeasonController;
 use App\Http\Controllers\Admin\SeriesController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\SlideController;
 use App\Http\Controllers\Admin\SuperAdminController;
 use App\Http\Controllers\Admin\UiTranslationController;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +50,25 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::post('/uygulamalar', [AppController::class, 'store'])->name('apps.store');
         Route::get('/uygulamalar/{app}/duzenle', [AppController::class, 'edit'])->name('apps.edit');
         Route::put('/uygulamalar/{app}', [AppController::class, 'update'])->name('apps.update');
+
+        Route::get('/uygulamalar/{app}/ana-sayfa', [HomeSectionController::class, 'index'])->name('home-sections.index');
+        Route::get('/uygulamalar/{app}/ana-sayfa/ekle', [HomeSectionController::class, 'create'])->name('home-sections.create');
+        Route::post('/uygulamalar/{app}/ana-sayfa', [HomeSectionController::class, 'store'])->name('home-sections.store');
+        Route::get('/uygulamalar/{app}/ana-sayfa/{section}/duzenle', [HomeSectionController::class, 'edit'])->name('home-sections.edit');
+        Route::put('/uygulamalar/{app}/ana-sayfa/{section}', [HomeSectionController::class, 'update'])->name('home-sections.update');
+        Route::delete('/uygulamalar/{app}/ana-sayfa/{section}', [HomeSectionController::class, 'destroy'])->name('home-sections.destroy');
+        Route::post('/uygulamalar/{app}/ana-sayfa/{section}/tasi', [HomeSectionController::class, 'move'])->name('home-sections.move');
+        Route::post('/uygulamalar/{app}/ana-sayfa/{section}/diziler', [HomeSectionController::class, 'addItem'])->name('home-sections.items.store');
+        Route::delete('/uygulamalar/{app}/ana-sayfa/{section}/diziler/{item}', [HomeSectionController::class, 'removeItem'])->name('home-sections.items.destroy');
+        Route::post('/uygulamalar/{app}/ana-sayfa/{section}/diziler/{item}/tasi', [HomeSectionController::class, 'moveItem'])->name('home-sections.items.move');
+
+        Route::get('/uygulamalar/{app}/slider', [SlideController::class, 'index'])->name('slides.index');
+        Route::get('/uygulamalar/{app}/slider/ekle', [SlideController::class, 'create'])->name('slides.create');
+        Route::post('/uygulamalar/{app}/slider', [SlideController::class, 'store'])->name('slides.store');
+        Route::get('/uygulamalar/{app}/slider/{slide}/duzenle', [SlideController::class, 'edit'])->name('slides.edit');
+        Route::put('/uygulamalar/{app}/slider/{slide}', [SlideController::class, 'update'])->name('slides.update');
+        Route::delete('/uygulamalar/{app}/slider/{slide}', [SlideController::class, 'destroy'])->name('slides.destroy');
+        Route::post('/uygulamalar/{app}/slider/{slide}/tasi', [SlideController::class, 'move'])->name('slides.move');
 
         Route::get('/diziler', [SeriesController::class, 'index'])->name('series.index');
         Route::get('/diziler/ekle', [SeriesController::class, 'create'])->name('series.create');

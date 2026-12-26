@@ -10,11 +10,14 @@
         th { color: #6b7280; font-weight: 600; }
         .btn { display: inline-block; padding: 6px 12px; border: 0; border-radius: 6px; color: #fff; cursor: pointer; font-size: 13px; text-decoration: none; }
         .btn-create { background: #D4A017; color: #0F172A; padding: 8px 16px; }
+        .btn-home { background: #D4A017; color: #0F172A; }
+        .btn-slider { background: #475569; }
         .btn-edit { background: #0F172A; }
         .success { background: #dcfce7; color: #166534; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
         .muted { color: #6b7280; font-size: 13px; }
         .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
         .head h1 { margin: 0; }
+        .actions { display: flex; flex-wrap: wrap; gap: 6px; }
         code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
     </style>
 
@@ -53,7 +56,13 @@
                                 @endunless
                             </td>
                             <td>{{ $app->created_at?->format('d.m.Y H:i') ?? '-' }}</td>
-                            <td><a href="{{ route('admin.apps.edit', $app) }}" class="btn btn-edit">Düzenle</a></td>
+                            <td>
+                                <div class="actions">
+                                    <a href="{{ route('admin.home-sections.index', $app) }}" class="btn btn-home">Ana Sayfa</a>
+                                    <a href="{{ route('admin.slides.index', $app) }}" class="btn btn-slider">Slider</a>
+                                    <a href="{{ route('admin.apps.edit', $app) }}" class="btn btn-edit">Düzenle</a>
+                                </div>
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
