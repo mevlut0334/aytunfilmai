@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'approved' => \App\Http\Middleware\EnsureApproved::class,
             'role' => \App\Http\Middleware\EnsureRole::class,
             'app.resolve' => \App\Http\Middleware\ResolveApp::class,
+            'api.language' => \App\Http\Middleware\ResolveLanguage::class,
         ]);
 
         $middleware->redirectUsersTo(

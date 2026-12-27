@@ -23,8 +23,14 @@ trait HasTranslations
             return $value;
         }
 
-        $defaultId = Language::where('is_default', true)->value('id');
+        return $this->translations->firstWhere('language_id', static::defaultLanguageId())?->{$field};
+    }
 
-        return $this->translations->firstWhere('language_id', $defaultId)?->{$field};
+    /**
+     * Varsayılan dilin ID'si; her model türü için istek başına bir kez sorgulanır.
+     */
+    protected static function defaultLanguageId(): ?int
+    {
+        return once(fn () => Language::where('is_default', true)->value('id'));
     }
 }
