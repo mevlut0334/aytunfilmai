@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdSettingController;
 use App\Http\Controllers\Admin\AppController;
+use App\Http\Controllers\Admin\AppStoreCredentialController;
 use App\Http\Controllers\Admin\ApprovedEpisodeController;
 use App\Http\Controllers\Admin\AutonomousController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -57,6 +58,9 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
 
         Route::get('/uygulamalar/{app}/reklam', [AdSettingController::class, 'edit'])->name('ad-settings.edit');
         Route::put('/uygulamalar/{app}/reklam', [AdSettingController::class, 'update'])->name('ad-settings.update');
+
+        Route::get('/uygulamalar/{app}/magaza', [AppStoreCredentialController::class, 'edit'])->name('store-settings.edit');
+        Route::put('/uygulamalar/{app}/magaza', [AppStoreCredentialController::class, 'update'])->name('store-settings.update');
 
         Route::get('/uygulamalar/{app}/ana-sayfa', [HomeSectionController::class, 'index'])->name('home-sections.index');
         Route::get('/uygulamalar/{app}/ana-sayfa/ekle', [HomeSectionController::class, 'create'])->name('home-sections.create');

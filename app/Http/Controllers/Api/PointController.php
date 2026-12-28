@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 class PointController extends Controller
 {
     /**
-     * İzleyicinin puan bakiyesi, reklam hakkı ve reklam kimlikleri.
+     * İzleyicinin puan bakiyesi, abonelik durumu, reklam hakkı ve reklam kimlikleri.
      */
     public function index(Request $request): JsonResponse
     {
@@ -25,6 +25,7 @@ class PointController extends Controller
         return response()->json([
             'data' => [
                 'balance' => $viewer->pointBalance(),
+                'is_subscriber' => $viewer->isSubscriber(),
                 'episode_price' => Setting::getInt(Setting::EPISODE_PRICE),
                 'ad_reward_points' => Setting::getInt(Setting::AD_REWARD_POINTS),
                 'ads_remaining_today' => $this->adsRemainingToday($viewer),

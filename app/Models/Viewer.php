@@ -45,6 +45,16 @@ class Viewer extends Authenticatable
         return (int) $this->pointTransactions()->sum('amount');
     }
 
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function isSubscriber(): bool
+    {
+        return $this->subscriptions()->active()->exists();
+    }
+
     public function isGuest(): bool
     {
         return $this->email === null;
