@@ -62,6 +62,12 @@
                 <p class="muted">0 yazılırsa reklamla puan kazanma kapanır.</p>
             </div>
 
+            <div class="field">
+                <label for="new_badge_days">"Yeni eklendi" etiket süresi (gün)</label>
+                <input id="new_badge_days" type="number" name="new_badge_days" min="0" max="365" required value="{{ old('new_badge_days', $newBadgeDays) }}">
+                <p class="muted">Yeni bölüm gelen dizide etiket bu kadar gün görünür. 0 yazılırsa etiket gösterilmez.</p>
+            </div>
+
             <button type="submit" class="btn">Kaydet</button>
         </form>
     </div>

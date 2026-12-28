@@ -40,4 +40,25 @@ class Series extends Model
     {
         $query->whereHas('seasons.episodes', fn (Builder $episodes) => $episodes->where('is_published', true));
     }
+
+    /**
+     * Verilen dizilerden "Yeni eklendi" etiketi alacak olanların ID'leri:
+     * yayındaki bir bölümü ilk kez son N gün içinde yayınlanmış olanlar.
+     */
+    public static function newIds(iterable $ids): array
+    {
+        $days = Setting::getInt(Setting::NEW_BADGE_DAYS);
+
+        // 0 gün: etiket kapalı.
+        if ($days === 0) {
+            return [];
+        }
+
+        return static::whereKey(collect($ids)->all())
+            ->whereHas('seasons.episodes', fn (Builder $episodes) => $episodes
+                ->where('is_published', true)
+                ->where('published_at', '>=', now()->subDays($days)))
+            ->pluck('id')
+            ->all();
+    }
 }

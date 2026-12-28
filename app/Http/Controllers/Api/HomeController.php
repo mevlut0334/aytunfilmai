@@ -31,6 +31,10 @@ class HomeController extends Controller
             ->orderBy('id')
             ->get();
 
+        $newIds = Series::newIds(
+            $sections->flatMap(fn ($section) => $section->items->pluck('series_id'))->unique()
+        );
+
         $data = [];
 
         /** @var HomeSection $section */
@@ -51,6 +55,7 @@ class HomeController extends Controller
                     'title' => $series->translated('title', $language),
                     'poster_url' => $series->translated('poster_url', $language),
                     'cover_url' => $series->translated('cover_url', $language),
+                    'is_new' => in_array($series->id, $newIds),
                 ];
             }
 

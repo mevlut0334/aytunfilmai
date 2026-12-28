@@ -15,12 +15,16 @@ class Setting extends Model
     public const AD_COOLDOWN_SECONDS = 'ad_cooldown_seconds';
     public const AD_DAILY_LIMIT = 'ad_daily_limit';
 
+    // "Yeni eklendi" etiketinin kaç gün görüneceği.
+    public const NEW_BADGE_DAYS = 'new_badge_days';
+
     // Ayar henüz kaydedilmediyse kullanılan değerler.
     public const DEFAULTS = [
         self::EPISODE_PRICE => 100,
         self::AD_REWARD_POINTS => 50,
         self::AD_COOLDOWN_SECONDS => 60,
         self::AD_DAILY_LIMIT => 60,
+        self::NEW_BADGE_DAYS => 7,
     ];
 
     protected $fillable = [

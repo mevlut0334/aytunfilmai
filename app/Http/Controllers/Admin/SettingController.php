@@ -18,6 +18,7 @@ class SettingController extends Controller
             'adRewardPoints' => Setting::getInt(Setting::AD_REWARD_POINTS),
             'adCooldownSeconds' => Setting::getInt(Setting::AD_COOLDOWN_SECONDS),
             'adDailyLimit' => Setting::getInt(Setting::AD_DAILY_LIMIT),
+            'newBadgeDays' => Setting::getInt(Setting::NEW_BADGE_DAYS),
         ]);
     }
 
@@ -29,6 +30,8 @@ class SettingController extends Controller
             'ad_reward_points' => ['required', 'integer', 'between:1,10000'],
             'ad_cooldown_seconds' => ['required', 'integer', 'between:0,3600'],
             'ad_daily_limit' => ['required', 'integer', 'between:0,1000'],
+            // 0 girilirse etiket hiç gösterilmez.
+            'new_badge_days' => ['required', 'integer', 'between:0,365'],
         ], [
             'purchase_url.max' => 'Satın alma linki en fazla 2000 karakter olabilir.',
             'purchase_url.url' => 'Satın alma linki http:// ya da https:// ile başlayan geçerli bir adres olmalıdır.',
@@ -40,6 +43,7 @@ class SettingController extends Controller
             'ad_reward_points' => 'Reklam başına puan',
             'ad_cooldown_seconds' => 'Reklamlar arası bekleme',
             'ad_daily_limit' => 'Günlük reklam tavanı',
+            'new_badge_days' => '"Yeni eklendi" etiket süresi',
         ]);
 
         Setting::set(Setting::PURCHASE_URL, $data['purchase_url'] ?? null);

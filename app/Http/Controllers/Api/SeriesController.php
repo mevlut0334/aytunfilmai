@@ -31,6 +31,8 @@ class SeriesController extends Controller
 
         $page = $query->orderByDesc('id')->paginate(20);
 
+        $newIds = Series::newIds(collect($page->items())->pluck('id'));
+
         $data = [];
 
         /** @var Series $series */
@@ -40,6 +42,7 @@ class SeriesController extends Controller
                 'title' => $series->translated('title', $language),
                 'poster_url' => $series->translated('poster_url', $language),
                 'cover_url' => $series->translated('cover_url', $language),
+                'is_new' => in_array($series->id, $newIds),
             ];
         }
 
@@ -137,6 +140,7 @@ class SeriesController extends Controller
                 'description' => $series->translated('description', $language),
                 'poster_url' => $series->translated('poster_url', $language),
                 'cover_url' => $series->translated('cover_url', $language),
+                'is_new' => Series::newIds([$series->id]) !== [],
                 'categories' => $categories,
                 'seasons' => $seasons,
             ],

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\SlideController;
 use App\Http\Controllers\Api\UiTranslationController;
 use App\Http\Controllers\Api\ViewerAuthController;
 use App\Http\Controllers\Api\ViewerController;
+use App\Http\Controllers\Api\ViewerListController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +43,10 @@ Route::prefix('v1')->middleware('app.resolve')->group(function () {
         Route::delete('/viewer/account', [ViewerAuthController::class, 'destroy']);
 
         Route::post('/episodes/{id}/open', [EpisodeController::class, 'open'])->whereNumber('id');
+
+        Route::get('/list', [ViewerListController::class, 'index'])->middleware('api.language');
+        Route::post('/list/{seriesId}', [ViewerListController::class, 'store'])->whereNumber('seriesId');
+        Route::delete('/list/{seriesId}', [ViewerListController::class, 'destroy'])->whereNumber('seriesId');
     });
 
     Route::middleware('api.language')->group(function () {
