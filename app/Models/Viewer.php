@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToApp;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -31,6 +32,17 @@ class Viewer extends Authenticatable
     public function language(): BelongsTo
     {
         return $this->belongsTo(Language::class);
+    }
+
+    public function pointTransactions(): HasMany
+    {
+        return $this->hasMany(PointTransaction::class);
+    }
+
+    // Bakiye ayrı bir sütun değil, hareketlerin toplamıdır.
+    public function pointBalance(): int
+    {
+        return (int) $this->pointTransactions()->sum('amount');
     }
 
     public function isGuest(): bool

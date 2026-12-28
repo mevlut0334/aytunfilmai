@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdSettingController;
 use App\Http\Controllers\Admin\AppController;
 use App\Http\Controllers\Admin\ApprovedEpisodeController;
 use App\Http\Controllers\Admin\AutonomousController;
@@ -53,6 +54,9 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::put('/uygulamalar/{app}', [AppController::class, 'update'])->name('apps.update');
 
         Route::get('/uygulamalar/{app}/izleyiciler', [ViewerController::class, 'index'])->name('viewers.index');
+
+        Route::get('/uygulamalar/{app}/reklam', [AdSettingController::class, 'edit'])->name('ad-settings.edit');
+        Route::put('/uygulamalar/{app}/reklam', [AdSettingController::class, 'update'])->name('ad-settings.update');
 
         Route::get('/uygulamalar/{app}/ana-sayfa', [HomeSectionController::class, 'index'])->name('home-sections.index');
         Route::get('/uygulamalar/{app}/ana-sayfa/ekle', [HomeSectionController::class, 'create'])->name('home-sections.create');

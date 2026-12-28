@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\EpisodeUnlock;
 use App\Models\Viewer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,7 +45,8 @@ class ViewerAuthController extends Controller
     }
 
     /**
-     * Mevcut hesaba giriş: diğer cihazın oturumu kapanır, misafir kaydı silinir.
+     * Mevcut hesaba giriş: diğer cihazın oturumu kapanır,
+     * misafirin puanı hesaba taşınır ve misafir kaydı silinir.
      */
     public function login(Request $request): JsonResponse
     {
@@ -71,6 +73,10 @@ class ViewerAuthController extends Controller
                 'device_id' => $guest->device_id,
                 'language_id' => $account->language_id ?? $guest->language_id,
             ]);
+
+            // Misafir silinmeden önce taşınmalı, yoksa kayıtlar da silinir.
+            $guest->pointTransactions()->update(['viewer_id' => $account->id]);
+            EpisodeUnlock::where('viewer_id', $guest->id)->update(['viewer_id' => $account->id]);
 
             $guest->tokens()->delete();
             $guest->delete();

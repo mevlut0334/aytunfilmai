@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\AdMobSsvController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\EpisodeController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\LanguageController;
+use App\Http\Controllers\Api\PointController;
 use App\Http\Controllers\Api\SeriesController;
 use App\Http\Controllers\Api\SlideController;
 use App\Http\Controllers\Api\UiTranslationController;
@@ -10,6 +13,9 @@ use App\Http\Controllers\Api\ViewerAuthController;
 use App\Http\Controllers\Api\ViewerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+// Google'ın ödül bildirimi X-App-Slug göndermez; güvenliği imza kontrolü sağlar.
+Route::get('/v1/admob/ssv', [AdMobSsvController::class, 'handle']);
 
 Route::prefix('v1')->middleware('app.resolve')->group(function () {
     Route::get('/ping', function (Request $request) {
@@ -28,11 +34,14 @@ Route::prefix('v1')->middleware('app.resolve')->group(function () {
     Route::middleware(['auth:sanctum', 'viewer'])->group(function () {
         Route::get('/viewer/me', [ViewerController::class, 'me']);
         Route::put('/viewer/language', [ViewerController::class, 'updateLanguage']);
+        Route::get('/viewer/points', [PointController::class, 'index']);
 
         Route::post('/viewer/register', [ViewerAuthController::class, 'register'])->middleware('throttle:10,1');
         Route::post('/viewer/login', [ViewerAuthController::class, 'login'])->middleware('throttle:10,1');
         Route::post('/viewer/logout', [ViewerAuthController::class, 'logout']);
         Route::delete('/viewer/account', [ViewerAuthController::class, 'destroy']);
+
+        Route::post('/episodes/{id}/open', [EpisodeController::class, 'open'])->whereNumber('id');
     });
 
     Route::middleware('api.language')->group(function () {
