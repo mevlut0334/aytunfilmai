@@ -12,6 +12,7 @@
         .btn-create { background: #D4A017; color: #0F172A; padding: 8px 16px; }
         .btn-home { background: #D4A017; color: #0F172A; }
         .btn-slider { background: #475569; }
+        .btn-viewers { background: #475569; }
         .btn-edit { background: #0F172A; }
         .success { background: #dcfce7; color: #166534; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
         .muted { color: #6b7280; font-size: 13px; }
@@ -60,6 +61,7 @@
                                 <div class="actions">
                                     <a href="{{ route('admin.home-sections.index', $app) }}" class="btn btn-home">Ana Sayfa</a>
                                     <a href="{{ route('admin.slides.index', $app) }}" class="btn btn-slider">Slider</a>
+                                    <a href="{{ route('admin.viewers.index', $app) }}" class="btn btn-viewers">İzleyiciler</a>
                                     <a href="{{ route('admin.apps.edit', $app) }}" class="btn btn-edit">Düzenle</a>
                                 </div>
                             </td>

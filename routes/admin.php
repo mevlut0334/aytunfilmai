@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SlideController;
 use App\Http\Controllers\Admin\SuperAdminController;
 use App\Http\Controllers\Admin\UiTranslationController;
+use App\Http\Controllers\Admin\ViewerController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
@@ -50,6 +51,8 @@ Route::middleware(['web', 'auth', 'approved', 'role:super_admin'])
         Route::post('/uygulamalar', [AppController::class, 'store'])->name('apps.store');
         Route::get('/uygulamalar/{app}/duzenle', [AppController::class, 'edit'])->name('apps.edit');
         Route::put('/uygulamalar/{app}', [AppController::class, 'update'])->name('apps.update');
+
+        Route::get('/uygulamalar/{app}/izleyiciler', [ViewerController::class, 'index'])->name('viewers.index');
 
         Route::get('/uygulamalar/{app}/ana-sayfa', [HomeSectionController::class, 'index'])->name('home-sections.index');
         Route::get('/uygulamalar/{app}/ana-sayfa/ekle', [HomeSectionController::class, 'create'])->name('home-sections.create');

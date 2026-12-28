@@ -6,12 +6,10 @@ use App\Http\Controllers\Api\LanguageController;
 use App\Http\Controllers\Api\SeriesController;
 use App\Http\Controllers\Api\SlideController;
 use App\Http\Controllers\Api\UiTranslationController;
+use App\Http\Controllers\Api\ViewerAuthController;
+use App\Http\Controllers\Api\ViewerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
 
 Route::prefix('v1')->middleware('app.resolve')->group(function () {
     Route::get('/ping', function (Request $request) {
@@ -24,6 +22,18 @@ Route::prefix('v1')->middleware('app.resolve')->group(function () {
     });
 
     Route::get('/languages', [LanguageController::class, 'index']);
+
+    Route::post('/viewer/guest', [ViewerController::class, 'guest'])->middleware('throttle:30,1');
+
+    Route::middleware(['auth:sanctum', 'viewer'])->group(function () {
+        Route::get('/viewer/me', [ViewerController::class, 'me']);
+        Route::put('/viewer/language', [ViewerController::class, 'updateLanguage']);
+
+        Route::post('/viewer/register', [ViewerAuthController::class, 'register'])->middleware('throttle:10,1');
+        Route::post('/viewer/login', [ViewerAuthController::class, 'login'])->middleware('throttle:10,1');
+        Route::post('/viewer/logout', [ViewerAuthController::class, 'logout']);
+        Route::delete('/viewer/account', [ViewerAuthController::class, 'destroy']);
+    });
 
     Route::middleware('api.language')->group(function () {
         Route::get('/translations', [UiTranslationController::class, 'index']);
