@@ -15,18 +15,39 @@ class SeriesController extends Controller
 {
     /**
      * Yayında bölümü olan diziler; en son eklenen en üstte, 20'şer sayfalı.
+     * İstenirse kategoriye ve ada göre süzülür.
      */
     public function index(Request $request): JsonResponse
     {
         // Dili ResolveLanguage middleware'i belirler.
         $language = $request->attributes->get('language');
 
-        $filters = $request->validate(['category' => ['nullable', 'integer']]);
+        $filters = $request->validate([
+            'category' => ['nullable', 'integer'],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
 
         $query = Series::with('translations')->published();
 
         if (! empty($filters['category'])) {
             $query->whereHas('categories', fn ($categories) => $categories->whereKey($filters['category']));
+        }
+
+        $search = $filters['search'] ?? '';
+
+        if ($search !== '') {
+            // Seçili dildeki ve varsayılan dildeki adlarda aranır.
+            $languageIds = [
+                $language->id,
+                Language::where('is_default', true)->value('id'),
+            ];
+
+            // % ve _ işaretleri joker değil, düz harf sayılır.
+            $like = '%'.addcslashes($search, '%_\\').'%';
+
+            $query->whereHas('translations', fn ($translations) => $translations
+                ->whereIn('language_id', $languageIds)
+                ->where('title', 'like', $like));
         }
 
         $page = $query->orderByDesc('id')->paginate(20);
