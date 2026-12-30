@@ -45,6 +45,7 @@ Route::prefix('v1')->middleware('app.resolve')->group(function () {
         Route::post('/episodes/{id}/open', [EpisodeController::class, 'open'])->whereNumber('id');
 
         Route::get('/list', [ViewerListController::class, 'index'])->middleware('api.language');
+        Route::get('/list/{seriesId}', [ViewerListController::class, 'show'])->whereNumber('seriesId');
         Route::post('/list/{seriesId}', [ViewerListController::class, 'store'])->whereNumber('seriesId');
         Route::delete('/list/{seriesId}', [ViewerListController::class, 'destroy'])->whereNumber('seriesId');
     });

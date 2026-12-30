@@ -51,6 +51,18 @@ class ViewerListController extends Controller
     }
 
     /**
+     * Dizinin izleyicinin listesinde olup olmadığını döner.
+     */
+    public function show(Request $request, int $seriesId): JsonResponse
+    {
+        $inList = ViewerListItem::where('viewer_id', $request->user()->id)
+            ->where('series_id', $seriesId)
+            ->exists();
+
+        return response()->json(['data' => ['in_list' => $inList]]);
+    }
+
+    /**
      * Diziyi listeye ekler; zaten listedeyse ikinci kayıt açılmaz.
      */
     public function store(Request $request, int $seriesId): JsonResponse
