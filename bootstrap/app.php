@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Sunucuda uygulamaya yalnızca ters vekil (Traefik, Nginx) üzerinden ulaşılır.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'approved' => \App\Http\Middleware\EnsureApproved::class,
             'role' => \App\Http\Middleware\EnsureRole::class,

@@ -1,0 +1,107 @@
+name: ${STACK_NAME:?STACK_NAME .env icinde tanimli olmali}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build: .
+    image: ${STACK_NAME}-app
+    container_name: ${STACK_NAME}_app
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/html
+    networks:
+      internal:
+        aliases:
+          - php-upstream
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    mem_limit: 1g
+    logging: *logging
+
+  queue:
+    image: ${STACK_NAME}-app
+    container_name: ${STACK_NAME}_queue
+    restart: unless-stopped
+    user: www-data
+    command: php artisan queue:work --sleep=3 --tries=3
+    volumes:
+      - .:/var/www/html
+    networks:
+      - internal
+    depends_on:
+      - app
+    mem_limit: 256m
+    logging: *logging
+
+  nginx:
+    image: nginx:alpine
+    container_name: ${STACK_NAME}_nginx
+    restart: unless-stopped
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx/prod.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - internal
+      - proxy
+    depends_on:
+      - app
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.${STACK_NAME}.rule=Host(`${DOMAIN:?DOMAIN .env icinde tanimli olmali}`) || Host(`www.${DOMAIN}`)"
+      - "traefik.http.routers.${STACK_NAME}.entrypoints=websecure"
+      - "traefik.http.routers.${STACK_NAME}.tls=true"
+      - "traefik.http.routers.${STACK_NAME}.tls.certresolver=letsencrypt"
+      - "traefik.http.services.${STACK_NAME}.loadbalancer.server.port=80"
+    mem_limit: 128m
+    logging: *logging
+
+  mysql:
+    image: mysql:8.0
+    container_name: ${STACK_NAME}_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?}
+      MYSQL_USER: ${DB_USERNAME:?}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    mem_limit: 1g
+    logging: *logging
+
+  redis:
+    image: redis:alpine
+    container_name: ${STACK_NAME}_redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal
+    mem_limit: 256m
+    logging: *logging
+
+networks:
+  internal:
+    driver: bridge
+  proxy:
+    external: true
+
+volumes:
+  db_data:
+  redis_data:
