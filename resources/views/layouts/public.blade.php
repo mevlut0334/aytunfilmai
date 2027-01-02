@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Kinora') | Kinora</title>
     <meta name="description" content="@yield('description', 'Kinora: yapay zekâ ile üretilen dizileri kendi uygulamanda yayınla.')">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <style>
         * { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
@@ -14,7 +16,8 @@
         header { background: #0F172A; padding: 14px 24px; }
         header .inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
         header a { color: #fff; text-decoration: none; }
-        header .brand { font-size: 22px; font-weight: 700; color: #D4A017; }
+        header .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: #D4A017; }
+        header .brand img { width: 40px; height: 40px; border-radius: 9px; display: block; }
         header nav { display: flex; gap: 16px; font-size: 14px; }
 
         main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 24px; }
@@ -41,7 +44,10 @@
 <body>
     <header>
         <div class="inner">
-            <a href="/" class="brand">Kinora</a>
+            <a href="/" class="brand">
+                <img src="/logo.png" alt="" width="40" height="40">
+                Kinora
+            </a>
             <nav>
                 <a href="/giris">Giriş</a>
                 <a href="/kayit">Geliştirici başvurusu</a>
