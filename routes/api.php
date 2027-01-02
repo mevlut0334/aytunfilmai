@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\LanguageController;
 use App\Http\Controllers\Api\PointController;
 use App\Http\Controllers\Api\SeriesController;
 use App\Http\Controllers\Api\SlideController;
+use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\UiTranslationController;
 use App\Http\Controllers\Api\ViewerAuthController;
 use App\Http\Controllers\Api\ViewerController;
@@ -41,6 +42,9 @@ Route::prefix('v1')->middleware('app.resolve')->group(function () {
         Route::post('/viewer/login', [ViewerAuthController::class, 'login'])->middleware('throttle:10,1');
         Route::post('/viewer/logout', [ViewerAuthController::class, 'logout']);
         Route::delete('/viewer/account', [ViewerAuthController::class, 'destroy']);
+
+        // Satın alma doğrulama ve geri yükleme.
+        Route::post('/subscription', [SubscriptionController::class, 'store'])->middleware('throttle:20,1');
 
         Route::post('/episodes/{id}/open', [EpisodeController::class, 'open'])->whereNumber('id');
 

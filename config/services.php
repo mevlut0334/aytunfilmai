@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'google_play' => [
+        'credentials' => env('GOOGLE_PLAY_CREDENTIALS', storage_path('app/private/play-dogrulama.json')),
+    ],
+
 ];
