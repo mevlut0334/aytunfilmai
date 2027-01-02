@@ -41,6 +41,21 @@ services:
     mem_limit: 256m
     logging: *logging
 
+  scheduler:
+    image: ${STACK_NAME}-app
+    container_name: ${STACK_NAME}_scheduler
+    restart: unless-stopped
+    user: www-data
+    command: php artisan schedule:work
+    volumes:
+      - .:/var/www/html
+    networks:
+      - internal
+    depends_on:
+      - app
+    mem_limit: 256m
+    logging: *logging
+
   nginx:
     image: nginx:alpine
     container_name: ${STACK_NAME}_nginx
